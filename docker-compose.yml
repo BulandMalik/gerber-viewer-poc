@@ -1,0 +1,29 @@
+# Runs the Gerber viewer prototype. Host ports come from .env (see .env.example).
+# Ports are bound to 127.0.0.1 only, because the prototype has no authentication.
+services:
+  backend:
+    build: ./backend
+    environment:
+      # The web page's origin, allowed by CORS.
+      ALLOWED_ORIGIN: http://localhost:${WEB_PORT:-3000}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - gerber-data:/data
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    environment:
+      # URL the *browser* uses to reach the backend (not a container-to-container URL).
+      # Read at startup, so changing BACKEND_PORT only needs `docker compose up -d`.
+      PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-8080}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  gerber-data:

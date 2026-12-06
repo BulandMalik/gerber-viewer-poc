@@ -1,0 +1,6 @@
+.env
+node_modules/
+.next/
+.DS_Store
+samples/demo-board/
+samples/demo-board.zip
